@@ -7,7 +7,9 @@
 <meta name="description" content="LABé: projeto de extensão da UFABC com oficinas de eletrônica e Arduino para mulheres. Jogo, apostilas e slides das oficinas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<!-- fontes carregadas sem bloquear a primeira exibição (o texto aparece na fonte do sistema e troca quando a fonte chega) -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap"></noscript>
 <style>
   :root{
     --roxo:#663A94; --roxo-esc:#3D1F5F; --roxo-noite:#24123A; --lilas:#B48FDB; --lilas2:#DCC6F2;
@@ -20,7 +22,7 @@
   html{scroll-behavior:smooth}
   body{font-family:'Fredoka',system-ui,sans-serif;color:var(--tinta);line-height:1.5;padding:18px 12px 30px;
     background:var(--lilas2);position:relative;overflow-x:hidden}
-  img{display:block;max-width:100%}
+  img{display:block;max-width:100%;height:auto} /* width/height no HTML só reservam a proporção */
   a{color:inherit}
 
   /* fundo: cenário em pixel art do jogo (sala de computadores com Arduino), parado */
@@ -45,7 +47,7 @@
   /* ---------- topo ---------- */
   .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px}
   .topo .marca{display:flex;align-items:center;gap:10px;text-decoration:none}
-  .topo .marca img{height:38px;border-radius:8px}
+  .topo .marca img{height:38px;width:auto;border-radius:8px}
   .menu{display:flex;gap:2px;background:var(--lavanda);border-radius:999px;padding:5px}
   .menu a{text-decoration:none;font-size:14px;font-weight:500;padding:7px 14px;border-radius:999px;color:var(--roxo-esc);transition:.2s}
   .menu a:hover{background:#fff}
@@ -345,7 +347,7 @@
 
   <!-- TOPO -->
   <header class="topo">
-    <a class="marca" href="#inicio"><img src="img/logo_labe.png" alt="LABé"></a>
+    <a class="marca" href="#inicio"><img width="248" height="76" src="img/logo_labe.png" alt="LABé"></a>
     <nav class="menu" id="menu-principal" aria-label="Seções do site">
       <a href="#sobre">Sobre</a>
       <a href="#materiais">Materiais</a>
@@ -397,7 +399,7 @@
     </div>
 
     <figure class="hero-palco">
-      <div class="monitor"><img fetchpriority="high" class="foto-turma" src="img/turma-a.webp" srcset="img/turma-a-m.webp 700w, img/turma-a.webp 1400w" sizes="(max-width:880px) 230px, 560px" alt="Turma A do LABé reunida no laboratório, sorrindo para a foto"><span class="marca-monitor">LABé</span><span class="led"></span></div>
+      <div class="monitor"><img fetchpriority="high" class="foto-turma" width="1400" height="1050" src="img/turma-a.webp" srcset="img/turma-a-m.webp 700w, img/turma-a.webp 1400w" sizes="(max-width:880px) 230px, 560px" alt="Turma A do LABé reunida no laboratório, sorrindo para a foto"><span class="marca-monitor">LABé</span><span class="led"></span></div>
       <div class="pescoco"></div><div class="pe"></div>
     </figure>
   </section>
@@ -447,13 +449,13 @@
       <div class="tela">
         <div class="carrossel" data-carrossel>
           <div class="trilho">
-            <figure><img loading="lazy" decoding="async" src="img/foto8.webp" srcset="img/foto8-m.webp 778w, img/foto8.webp 1100w" sizes="(max-width:880px) 230px, 560px" alt="Turma da oficina do LABé reunida no laboratório"></figure>
-            <figure><img loading="lazy" decoding="async" src="img/passando1.webp" srcset="img/passando1-m.webp 700w, img/passando1.webp 787w" sizes="(max-width:880px) 230px, 560px" alt="Participantes na sala do laboratório durante a oficina"></figure>
-            <figure><img loading="lazy" decoding="async" src="img/passando2.webp" srcset="img/passando2-m.webp 700w, img/passando2.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Participantes montando um circuito juntas na bancada"></figure>
-            <figure><img loading="lazy" decoding="async" src="img/passando3.webp" srcset="img/passando3-m.webp 700w, img/passando3.webp 787w" sizes="(max-width:880px) 230px, 560px" alt="Participantes programando o Arduino no computador"></figure>
-            <figure><img loading="lazy" decoding="async" src="img/aula-quadro.webp" srcset="img/aula-quadro-m.webp 700w, img/aula-quadro.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Monitoras explicando o circuito no quadro para a turma"></figure>
-            <figure><img loading="lazy" decoding="async" src="img/solda1.webp" srcset="img/solda1-m.webp 700w, img/solda1.webp 960w" sizes="(max-width:880px) 230px, 560px" alt="Participante soldando uma placa vermelha com óculos de proteção"></figure>
-            <figure><img loading="lazy" decoding="async" src="img/passando5.webp" srcset="img/passando5-m.webp 700w, img/passando5.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Participante trabalhando na bancada com os equipamentos do laboratório"></figure>
+            <figure><img loading="lazy" decoding="async" width="1100" height="619" src="img/foto8.webp" srcset="img/foto8-m.webp 778w, img/foto8.webp 1100w" sizes="(max-width:880px) 230px, 560px" alt="Turma da oficina do LABé reunida no laboratório"></figure>
+            <figure><img loading="lazy" decoding="async" width="787" height="1400" src="img/passando1.webp" srcset="img/passando1-m.webp 700w, img/passando1.webp 787w" sizes="(max-width:880px) 230px, 560px" alt="Participantes na sala do laboratório durante a oficina"></figure>
+            <figure><img loading="lazy" decoding="async" width="1050" height="1400" src="img/passando2.webp" srcset="img/passando2-m.webp 700w, img/passando2.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Participantes montando um circuito juntas na bancada"></figure>
+            <figure><img loading="lazy" decoding="async" width="787" height="1400" src="img/passando3.webp" srcset="img/passando3-m.webp 700w, img/passando3.webp 787w" sizes="(max-width:880px) 230px, 560px" alt="Participantes programando o Arduino no computador"></figure>
+            <figure><img loading="lazy" decoding="async" width="1050" height="1400" src="img/aula-quadro.webp" srcset="img/aula-quadro-m.webp 700w, img/aula-quadro.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Monitoras explicando o circuito no quadro para a turma"></figure>
+            <figure><img loading="lazy" decoding="async" width="960" height="1280" src="img/solda1.webp" srcset="img/solda1-m.webp 700w, img/solda1.webp 960w" sizes="(max-width:880px) 230px, 560px" alt="Participante soldando uma placa vermelha com óculos de proteção"></figure>
+            <figure><img loading="lazy" decoding="async" width="1050" height="1400" src="img/passando5.webp" srcset="img/passando5-m.webp 700w, img/passando5.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Participante trabalhando na bancada com os equipamentos do laboratório"></figure>
           </div>
           <button class="seta esq" aria-label="Foto anterior">‹</button>
           <button class="seta dir" aria-label="Próxima foto">›</button>
@@ -483,21 +485,21 @@
     </div>
     <div class="materiais">
       <article class="material jogo">
-        <div class="bolha"><img loading="lazy" decoding="async" src="img/eletronica/osciloscopio.webp" alt=""></div>
+        <div class="bolha"><img loading="lazy" decoding="async" width="451" height="290" src="img/eletronica/osciloscopio.webp" alt=""></div>
         <span class="tag">jogo online</span>
         <h3>Jogo do LABé</h3>
         <p>Um jogo em pixel art com todas as oficinas: tensão, corrente, resistores, LEDs, motores, Arduino e osciloscópio.</p>
         <div class="rodape-card"><span class="tag">jogar agora</span><a class="ir" href="https://bliss-vital.github.io/labe-jogo/" target="_blank" rel="noopener" aria-label="Jogar o jogo do LABé">➜</a></div>
       </article>
       <article class="material">
-        <div class="bolha"><img loading="lazy" decoding="async" src="img/eletronica/arduino.webp" alt=""></div>
+        <div class="bolha"><img loading="lazy" decoding="async" width="440" height="321" src="img/eletronica/arduino.webp" alt=""></div>
         <span class="tag">PDF</span>
         <h3>Apostila de Arduino</h3>
         <p>Todo o conteúdo da oficina de Arduino: placa, componentes, código e as práticas passo a passo.</p>
         <div class="rodape-card"><span class="tag">baixar PDF · 9 MB</span><a class="ir" href="materiais/apostila-arduino-labe.pdf" download="Apostila Arduino - LABé.pdf" aria-label="Baixar a apostila de Arduino (PDF, 9 MB)">➜</a></div>
       </article>
       <article class="material">
-        <div class="bolha"><img loading="lazy" decoding="async" src="img/eletronica/multimetro.webp" alt=""></div>
+        <div class="bolha"><img loading="lazy" decoding="async" width="463" height="290" src="img/eletronica/multimetro.webp" alt=""></div>
         <span class="tag">slides</span>
         <h3>Slides das oficinas</h3>
         <p>Os slides apresentados nos encontros, para revisar com calma em casa.</p>
@@ -581,16 +583,16 @@
       <p>Um pouquinho do que já rolou no laboratório. Vem fazer parte da próxima turma!</p>
     </div>
     <div class="galeria">
-      <figure><img src="img/foto1.webp" alt="Participante ajustando o osciloscópio" loading="lazy"></figure>
-      <figure><img src="img/foto6.webp" alt="Bancada com multímetro e protoboard" loading="lazy"></figure>
-      <figure><img src="img/foto3.webp" alt="Participante programando no computador" loading="lazy"></figure>
-      <figure><img src="img/foto9.webp" alt="Participantes trabalhando na bancada" loading="lazy"></figure>
-      <figure><img src="img/foto7.webp" alt="Participante montando circuito" loading="lazy"></figure>
-      <figure><img src="img/solda-arvores.webp" alt="Duas participantes sorrindo e mostrando as árvores de Natal de LED que soldaram" loading="lazy"></figure>
-      <figure><img src="img/solda2.webp" alt="Participantes soldando placas verdes na bancada" loading="lazy"></figure>
-      <figure><img src="img/solda4.webp" alt="Participante soldando um componente de perto" loading="lazy"></figure>
-      <figure><img src="img/solda5.webp" alt="Duas participantes soldando placas de circuito" loading="lazy"></figure>
-      <figure><img src="img/solda3.webp" alt="Bancada do laboratório durante a oficina de solda" loading="lazy"></figure>
+      <figure><img width="329" height="439" src="img/foto1.webp" alt="Participante ajustando o osciloscópio" loading="lazy"></figure>
+      <figure><img width="619" height="1100" src="img/foto6.webp" alt="Bancada com multímetro e protoboard" loading="lazy"></figure>
+      <figure><img width="247" height="439" src="img/foto3.webp" alt="Participante programando no computador" loading="lazy"></figure>
+      <figure><img width="619" height="1100" src="img/foto9.webp" alt="Participantes trabalhando na bancada" loading="lazy"></figure>
+      <figure><img width="619" height="1100" src="img/foto7.webp" alt="Participante montando circuito" loading="lazy"></figure>
+      <figure><img width="600" height="800" src="img/solda-arvores.webp" alt="Duas participantes sorrindo e mostrando as árvores de Natal de LED que soldaram" loading="lazy"></figure>
+      <figure><img width="600" height="800" src="img/solda2.webp" alt="Participantes soldando placas verdes na bancada" loading="lazy"></figure>
+      <figure><img width="600" height="800" src="img/solda4.webp" alt="Participante soldando um componente de perto" loading="lazy"></figure>
+      <figure><img width="600" height="800" src="img/solda5.webp" alt="Duas participantes soldando placas de circuito" loading="lazy"></figure>
+      <figure><img width="1067" height="800" src="img/solda3.webp" alt="Bancada do laboratório durante a oficina de solda" loading="lazy"></figure>
     </div>
   </section>
 
@@ -604,13 +606,13 @@
     <div class="linha-tempo" data-linha-tempo>
       <button class="seta esq" aria-label="Turmas anteriores">‹</button>
       <div class="trilho-turmas">
-        <figure class="turma"><span class="ano">2024</span><img src="img/turma-2024.webp" alt="Turma de 2024 do LABé no laboratório" loading="lazy"></figure>
-        <figure class="turma"><span class="ano">2025.1</span><img src="img/turma-2025-1.webp" alt="Primeira turma de 2025 do LABé" loading="lazy"></figure>
-        <figure class="turma"><span class="ano">2025.2</span><img src="img/turma-2025-2.webp" alt="Segunda turma de 2025 do LABé" loading="lazy"></figure>
-        <figure class="turma"><span class="ano">2025.3</span><img src="img/turma-2025-3.webp" alt="Terceira turma de 2025 do LABé" loading="lazy"></figure>
-        <figure class="turma"><span class="ano">2026.1</span><img src="img/turma-2026-1.webp" alt="Primeira turma de 2026 do LABé" loading="lazy"></figure>
-        <figure class="turma"><span class="ano">2026.2</span><img src="img/turma-2026-2.webp" alt="Segunda turma de 2026 do LABé" loading="lazy"></figure>
-        <figure class="turma"><span class="ano">2026.3</span><img src="img/turma-2026-3.webp" alt="Terceira turma de 2026 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2024</span><img width="720" height="540" src="img/turma-2024.webp" alt="Turma de 2024 do LABé no laboratório" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2025.1</span><img width="720" height="542" src="img/turma-2025-1.webp" alt="Primeira turma de 2025 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2025.2</span><img width="720" height="542" src="img/turma-2025-2.webp" alt="Segunda turma de 2025 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2025.3</span><img width="720" height="540" src="img/turma-2025-3.webp" alt="Terceira turma de 2025 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2026.1</span><img width="959" height="540" src="img/turma-2026-1.webp" alt="Primeira turma de 2026 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2026.2</span><img width="720" height="540" src="img/turma-2026-2.webp" alt="Segunda turma de 2026 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2026.3</span><img width="720" height="540" src="img/turma-2026-3.webp" alt="Terceira turma de 2026 do LABé" loading="lazy"></figure>
       </div>
       <button class="seta dir" aria-label="Próximas turmas">›</button>
     </div>
@@ -630,7 +632,7 @@
       </ul>
     </div>
     <div class="monitora-acao">
-      <img loading="lazy" decoding="async" class="foto-marta" src="img/marta.webp" alt="Marta sorrindo e segurando modelos grandes de capacitores">
+      <img loading="lazy" decoding="async" class="foto-marta" width="640" height="824" src="img/marta.webp" alt="Marta sorrindo e segurando modelos grandes de capacitores">
       <a class="botao" href="https://docs.google.com/forms/d/e/1FAIpQLSfhQIJcBxtAWRAeaOxTt8A7GGqIwwVMoqROOsLRq0VtepEeJQ/viewform" target="_blank" rel="noopener">Quero me inscrever ➜</a>
       <small>Inscrições abertas pelo Google Forms</small>
     </div>
@@ -664,13 +666,13 @@
     <div>
       <h4>Parceiros e apoio</h4>
       <div class="parceiros">
-        <span><img loading="lazy" decoding="async" src="img/logo_ufabc.png" alt="UFABC"></span>
-        <span><img loading="lazy" decoding="async" src="img/logo_proec.png" alt="PROEC UFABC"></span>
-        <span><img loading="lazy" decoding="async" src="img/logo_neon.png" alt="Project Neon"></span>
-        <span><img loading="lazy" decoding="async" src="img/logo_rebeca.png" alt="Rebeca"></span>
-        <span><img loading="lazy" decoding="async" src="img/logo_mina.png" alt="Coletivo MiN@"></span>
-        <span><img loading="lazy" decoding="async" src="img/logo_lirte.png" alt="LIRTE"></span>
-        <span><img loading="lazy" decoding="async" src="img/logo_lab_modelagem.png" alt="Laboratório de Modelagem e Simulação de Sistemas Elétricos de Potência"></span>
+        <span><img loading="lazy" decoding="async" width="233" height="80" src="img/logo_ufabc.png" alt="UFABC"></span>
+        <span><img loading="lazy" decoding="async" width="130" height="80" src="img/logo_proec.png" alt="PROEC UFABC"></span>
+        <span><img loading="lazy" decoding="async" width="173" height="80" src="img/logo_neon.png" alt="Project Neon"></span>
+        <span><img loading="lazy" decoding="async" width="169" height="80" src="img/logo_rebeca.png" alt="Rebeca"></span>
+        <span><img loading="lazy" decoding="async" width="91" height="80" src="img/logo_mina.png" alt="Coletivo MiN@"></span>
+        <span><img loading="lazy" decoding="async" width="177" height="80" src="img/logo_lirte.png" alt="LIRTE"></span>
+        <span><img loading="lazy" decoding="async" width="224" height="56" src="img/logo_lab_modelagem.png" alt="Laboratório de Modelagem e Simulação de Sistemas Elétricos de Potência"></span>
       </div>
     </div>
     <div>
