@@ -7,129 +7,272 @@
 <meta name="description" content="LABé: projeto de extensão da UFABC com oficinas de eletrônica e Arduino para mulheres. Jogo, apostilas e slides das oficinas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
   :root{
-    --roxo:#663A94; --roxo-esc:#3D1F5F; --lilas:#B48FDB; --lilas2:#DCC6F2;
-    --lavanda:#EFE4FA; --lavanda2:#F8F2FD; --rosa:#F39BC9; --creme:#FFFBF5;
+    --roxo:#663A94; --roxo-esc:#3D1F5F; --roxo-noite:#24123A; --lilas:#B48FDB; --lilas2:#DCC6F2;
+    --lavanda:#EFE4FA; --lavanda2:#F8F2FD; --rosa:#F39BC9; --rosa2:#FBD9EA; --orquidea:#C77DD8; --creme:#FFFBF5;
     --tinta:#2E1A47; --tinta-suave:#6B5585;
-    --raio:28px; --sombra:0 10px 30px rgba(61,31,95,.14);
+    --raio:30px; --sombra:0 14px 40px rgba(61,31,95,.16);
+    --script:'Instrument Serif',Georgia,serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{font-family:'Fredoka',system-ui,sans-serif;color:var(--tinta);background:var(--lilas2);line-height:1.5;padding:18px 12px 30px}
+  body{font-family:'Fredoka',system-ui,sans-serif;color:var(--tinta);line-height:1.5;padding:18px 12px 30px;
+    background:var(--lilas2);position:relative;overflow-x:hidden}
   img{display:block;max-width:100%}
   a{color:inherit}
 
-  /* folha central, como no template */
-  .folha{max-width:1080px;margin:0 auto;background:var(--creme);border-radius:36px;padding:16px;box-shadow:var(--sombra);display:flex;flex-direction:column;gap:18px}
+  /* fundo: cenário em pixel art do jogo (sala de computadores com Arduino), parado */
+  .fundo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#1d1030}
+  .fundo .cena{position:absolute;inset:0;background:url(img/cenario-computadores.png) center/cover;image-rendering:pixelated}
+  .fundo .tinta{position:absolute;inset:0;background:linear-gradient(rgba(102,58,148,.28),rgba(29,16,48,.35))}
+
+  /* folha central */
+  .folha{max-width:1120px;margin:0 auto;background:rgba(255,251,245,.96);border:4px solid #24123a;box-shadow:10px 10px 0 rgba(8,2,16,.45);border-radius:40px;padding:16px;
+    display:flex;flex-direction:column;gap:22px;position:relative}
+
+  /* texto com palavra em letra cursiva + risco desenhado à mão */
+  .acento{font-family:var(--script);font-style:italic;font-weight:400;position:relative;display:inline-block;letter-spacing:0;line-height:.9}
+  .acento svg{position:absolute;left:-2%;bottom:-.18em;width:104%;height:.32em;overflow:visible}
+  .acento path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 1.2s ease .2s}
+  .visivel .acento path,.acento.visivel path{stroke-dashoffset:0}
+
+  /* brilhos ✦ */
+  .brilho{position:absolute;color:#fff;font-size:18px;animation:pisca 2.8s ease-in-out infinite;pointer-events:none}
+  @keyframes pisca{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
 
   /* ---------- topo ---------- */
   .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px}
-  .topo .marca{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;color:var(--roxo)}
-  .topo .marca img{height:30px;border-radius:8px}
-  .menu{display:flex;gap:4px;background:var(--lavanda);border-radius:999px;padding:5px}
-  .menu a{text-decoration:none;font-size:14px;font-weight:500;padding:6px 14px;border-radius:999px;color:var(--roxo-esc)}
+  .topo .marca{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .topo .marca img{height:38px;border-radius:8px}
+  .menu{display:flex;gap:2px;background:var(--lavanda);border-radius:999px;padding:5px}
+  .menu a{text-decoration:none;font-size:14px;font-weight:500;padding:7px 14px;border-radius:999px;color:var(--roxo-esc);transition:.2s}
   .menu a:hover{background:#fff}
+  .topo-dir{display:flex;align-items:center;gap:8px}
+  .arroba{font-size:14px;font-weight:500;color:var(--roxo);background:var(--rosa2);border-radius:999px;padding:7px 14px;text-decoration:none}
   .btn-ig{width:40px;height:40px;border-radius:50%;background:var(--lavanda);display:grid;place-items:center;color:var(--roxo);flex:none}
   .btn-ig svg{width:20px;height:20px}
 
-  /* ---------- hero ---------- */
-  .hero{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
-  .hero-principal{position:relative;overflow:hidden;border-radius:var(--raio);background:linear-gradient(135deg,#7A4BAE 0%,var(--roxo) 45%,var(--roxo-esc) 100%);color:#fff;padding:34px 30px 30px;min-height:420px;display:flex;flex-direction:column;justify-content:space-between}
-  .hero-principal::before{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(243,155,201,.45),transparent 70%)}
-  .hero-principal::after{content:"";position:absolute;left:-60px;bottom:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(180,143,219,.5),transparent 70%)}
-  .hero-principal>*{position:relative;z-index:1}
-  .hero .logo-grande{width:min(330px,80%);border-radius:10px}
-  .hero h1{font-size:clamp(28px,4.4vw,48px);line-height:1.05;font-weight:700;margin-top:18px}
-  .hero h1 span{background:#fff;color:var(--roxo);border-radius:16px;padding:0 12px;display:inline-block;margin-top:6px}
-  .hero-baixo{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-top:24px}
-  .hero-baixo p{max-width:330px;font-size:16px;opacity:.95}
-  .selo{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);border-radius:20px;padding:12px 16px;font-size:14px;line-height:1.35}
-  .selo b{display:block;font-size:18px}
-
-  .hero-lateral{display:flex;flex-direction:column;gap:18px}
-  .cartao-jogo{background:linear-gradient(160deg,var(--rosa),#C77DD8);border-radius:var(--raio);padding:22px;color:#fff;display:flex;flex-direction:column;gap:12px;flex:1}
-  .pilula{display:inline-block;align-self:flex-start;background:rgba(255,255,255,.85);color:var(--roxo);font-weight:600;font-size:13px;border-radius:999px;padding:4px 14px}
-  .cartao-jogo h2{font-size:24px;line-height:1.15}
-  .cartao-jogo p{font-size:15px}
-  .botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:16px;border-radius:999px;padding:13px 22px;background:#fff;color:var(--roxo);transition:transform .15s,box-shadow .15s;box-shadow:0 4px 0 rgba(61,31,95,.25)}
+  /* ---------- botões ---------- */
+  .botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:16px;border-radius:999px;padding:13px 24px;
+    background:#fff;color:var(--roxo);transition:transform .15s,box-shadow .15s;box-shadow:0 4px 0 rgba(61,31,95,.25);border:none;cursor:pointer;font-family:inherit}
   .botao:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(61,31,95,.25)}
   .botao.roxo{background:var(--roxo);color:#fff}
-  .foto-hero{border-radius:var(--raio);overflow:hidden;aspect-ratio:16/10}
-  .foto-hero img{width:100%;height:100%;object-fit:cover}
+  .botao.vazado{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+  .botao.vazado:hover{background:rgba(255,255,255,.12)}
+  .pilula{display:inline-block;align-self:flex-start;background:rgba(255,255,255,.85);color:var(--roxo);font-weight:600;font-size:13px;border-radius:999px;padding:4px 14px}
 
-  /* ---------- títulos em pílula ---------- */
-  .titulo{display:inline-block;background:var(--roxo);color:#fff;font-size:clamp(24px,3.4vw,34px);font-weight:600;border-radius:999px;padding:6px 34px}
-  .titulo.claro{background:var(--lilas2);color:var(--roxo-esc)}
-  .centro{text-align:center}
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1fr 1.1fr;gap:16px}
+  .hero-texto{position:relative;overflow:hidden;border-radius:var(--raio);background:linear-gradient(140deg,#7A4BAE 0%,var(--roxo) 45%,var(--roxo-esc) 100%);
+    color:#fff;padding:38px 34px 30px;min-height:470px;display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+  .hero-texto .trilhas{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+  .hero-texto>*:not(.trilhas):not(.brilho){position:relative;z-index:1}
+  .hero h1{font-size:clamp(34px,5vw,58px);line-height:1.02;font-weight:700}
+  .hero h1 .acento{color:var(--rosa);font-size:1.18em}
+  .hero-sub{font-size:17px;max-width:430px;opacity:.95}
+  .hero-acoes{display:flex;gap:10px;flex-wrap:wrap}
+  .hero-baixo{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+  .selo{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);border-radius:20px;padding:12px 16px;font-size:14px;line-height:1.35}
+  .selo b{display:block;font-size:18px}
+
+  /* painel com a placa Arduino flutuando (ideia do template com produto sobre fundo colorido) */
+  .hero-palco{position:relative;border-radius:var(--raio);overflow:hidden;min-height:470px;
+    background:radial-gradient(120% 90% at 70% 20%,#fff 0%,var(--rosa2) 35%,var(--lilas2) 75%,var(--lilas) 100%)}
+  /* foto da turma na tela de um monitor do laboratório */
+  .hero{align-items:center}
+  .hero-palco{min-height:0;background:none;display:flex;flex-direction:column;align-items:center;overflow:visible;border-radius:0}
+  .monitor{width:100%;background:var(--roxo-noite);border-radius:24px;padding:14px 14px 30px;box-shadow:var(--sombra);position:relative}
+  .monitor .foto-turma{display:block;width:100%;border-radius:10px;aspect-ratio:4/3;object-fit:cover}
+  .monitor .led{position:absolute;right:22px;bottom:11px;width:9px;height:9px;border-radius:50%;background:#3BD16F;box-shadow:0 0 8px #3BD16F}
+  .monitor .marca-monitor{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;font-weight:600;letter-spacing:.2em;color:var(--lilas)}
+  .pescoco{width:16%;height:34px;background:linear-gradient(#3D1F5F,#2A1544)}
+  .pe{width:42%;height:14px;border-radius:10px 10px 4px 4px;background:var(--roxo-esc);box-shadow:0 10px 18px rgba(61,31,95,.25)}
+  .hero-palco .arduino{position:absolute;width:78%;left:11%;top:16%;filter:drop-shadow(0 26px 24px rgba(61,31,95,.35));animation:flutua 6s ease-in-out infinite}
+  .hero-palco .leds{position:absolute;width:22%;left:6%;bottom:-6%;filter:drop-shadow(0 14px 14px rgba(61,31,95,.3));transform:rotate(-12deg)}
+  .hero-palco .multimetro{position:absolute;width:40%;right:-4%;bottom:2%;filter:drop-shadow(0 18px 18px rgba(61,31,95,.3));transform:rotate(8deg);animation:flutua2 7s ease-in-out infinite}
+  .luz-led{position:absolute;left:14.5%;bottom:21%;width:20%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,90,60,.55),rgba(255,90,60,0) 65%);mix-blend-mode:screen;animation:acende 1.6s ease-in-out infinite}
+  .luz-led.verde{left:5%;bottom:24%;background:radial-gradient(circle,rgba(80,230,120,.5),rgba(80,230,120,0) 65%);animation-delay:.8s}
+  @keyframes acende{0%,100%{opacity:.15}50%{opacity:1}}
+  @keyframes flutua{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(-4deg)}}
+  @keyframes flutua2{0%,100%{transform:translateY(0) rotate(8deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+  .etiqueta{position:absolute;background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.9);color:var(--roxo-esc);
+    font-size:13px;font-weight:600;border-radius:999px;padding:5px 12px;box-shadow:0 6px 16px rgba(61,31,95,.12);display:flex;align-items:center;gap:6px}
+  .etiqueta i{width:8px;height:8px;border-radius:50%;background:#3BD16F;box-shadow:0 0 8px #3BD16F;animation:acende 1.2s infinite}
+  .etiqueta.e1{top:7%;left:7%}.etiqueta.e2{top:9%;right:7%}.etiqueta.e3{top:62%;left:36%}
+
+  /* trilhas de circuito com pulsos de corrente */
+  .trilha{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pulso{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 940;animation:corrente 4s linear infinite}
+  @keyframes corrente{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+  .pad{stroke-width:2}
+
+  /* ---------- faixa de destaques com ícones (ideia: linha de vantagens) ---------- */
+  .destaques{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:6px 4px}
+  .destaque{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:10px}
+  .destaque .ic{width:58px;height:58px;border-radius:18px;background:var(--lavanda);display:grid;place-items:center;color:var(--roxo)}
+  .destaque .ic svg{width:32px;height:32px}
+  .destaque b{font-size:17px;color:var(--roxo-esc);line-height:1.2;font-weight:600}
+  .destaque span{font-size:14px;color:var(--tinta-suave)}
+
+  /* ---------- faixa rolante com borda de festão ---------- */
+  .festao{position:relative;background:var(--roxo-esc);color:var(--lavanda);border-radius:22px 22px 0 0;padding:14px 0 12px;overflow:visible;margin:0 -16px 20px}
+  .festao::after{content:"";position:absolute;left:0;right:0;bottom:-15px;height:16px;
+    background:radial-gradient(circle at 15px 0,var(--roxo-esc) 14px,transparent 14.5px) 0 0/30px 16px repeat-x}
+  .letreiro{padding:0 20px}
+  .letreiro div{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 22px;font-size:20px;font-weight:500}
+  .letreiro .acento{color:var(--rosa);font-size:1.25em}
+  .letreiro em{font-style:normal;color:var(--rosa)}
+  @keyframes rola{to{transform:translateX(-100%)}}
+
+  /* ---------- títulos de seção ---------- */
+  .cabeca{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:16px}
+  .cabeca h2{font-size:clamp(30px,4.2vw,46px);line-height:1.05;color:var(--roxo-esc);font-weight:600}
+  .cabeca h2 .acento{color:var(--roxo);font-size:1.15em}
+  .cabeca p{color:var(--tinta-suave);max-width:560px}
+  .sobrelinha{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--orquidea)}
+
+  /* onda de osciloscópio usada como divisória */
+  .osc{height:46px;margin:-4px 0;position:relative;overflow:hidden}
+  .osc svg{position:absolute;left:0;top:0;height:100%;width:200%}
+  .osc .grade{stroke:var(--lilas2);stroke-width:1}
+  .osc .sinal{fill:none;stroke:var(--orquidea);stroke-width:3;stroke-linecap:round}
+  .osc .sinal2{fill:none;stroke:var(--rosa);stroke-width:2;opacity:.7}
+  .osc g{animation:varre 5s linear infinite}
+  @keyframes varre{to{transform:translateX(-50%)}}
 
   /* ---------- sobre ---------- */
-  .sobre{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
-  .sobre-texto{background:var(--lavanda);border-radius:var(--raio);padding:24px 26px;display:flex;flex-direction:column;gap:12px}
+  .sobre{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;align-items:center}
+  .sobre-texto{display:flex;flex-direction:column;gap:12px;padding:6px 8px}
+  .sobre-texto h2{font-size:clamp(30px,4vw,44px);line-height:1.05;color:var(--roxo-esc);font-weight:600}
+  .sobre-texto h2 .acento{color:var(--roxo);font-size:1.15em}
   .sobre-texto p{font-size:16px}
   .sobre-texto strong{color:var(--roxo)}
   .lista-check{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px}
   .lista-check li{padding-left:28px;position:relative}
   .lista-check li::before{content:"✦";position:absolute;left:4px;color:var(--rosa)}
 
-  /* carrossel de fotos */
-  .carrossel{position:relative;border-radius:var(--raio);overflow:hidden;background:var(--roxo);min-height:360px}
+  /* notebook com o carrossel de fotos (ideia: foto dentro de um laptop) */
+  .notebook{position:relative;padding-bottom:16px}
+  .notebook .tela{background:var(--roxo-noite);border-radius:22px 22px 8px 8px;padding:12px 12px 14px;box-shadow:var(--sombra)}
+  .notebook .base{position:absolute;left:-5%;right:-5%;bottom:0;height:18px;border-radius:4px 4px 16px 16px;background:linear-gradient(#EDE4F7,#CBB7E3);box-shadow:0 10px 20px rgba(61,31,95,.2)}
+  .notebook .base::before{content:"";position:absolute;left:50%;top:0;width:18%;height:7px;transform:translateX(-50%);background:#BBA4D6;border-radius:0 0 10px 10px}
+  .carrossel{position:relative;border-radius:12px;overflow:hidden;background:var(--roxo);aspect-ratio:16/10}
   .trilho{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
   .trilho::-webkit-scrollbar{display:none}
   .trilho figure{flex:0 0 100%;scroll-snap-align:center;position:relative}
-  .trilho img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-  .seta{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.85);color:var(--roxo);font-size:22px;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:2}
-  .seta.esq{left:12px}.seta.dir{right:12px}
-  .pontos{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+  .trilho img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;position:absolute;inset:0}
+  .seta{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.85);color:var(--roxo);font-size:22px;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:2}
+  .seta.esq{left:10px}.seta.dir{right:10px}
+  .pontos{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
   .pontos span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);transition:.2s}
   .pontos span.ativo{background:#fff;width:22px;border-radius:999px}
 
-  /* ---------- materiais ---------- */
-  .materiais{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
-  .material{background:var(--lavanda2);border:2px solid var(--lavanda);border-radius:var(--raio);padding:22px;display:flex;flex-direction:column;gap:10px}
-  .material .icone{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--lilas2)}
-  .material h3{font-size:21px;color:var(--roxo-esc);line-height:1.2}
+  /* ---------- materiais: cartões com o componente saindo do círculo ---------- */
+  .materiais{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:70px}
+  .material{position:relative;background:rgba(255,255,255,.6);backdrop-filter:blur(10px);border:2px solid #fff;border-radius:var(--raio);
+    padding:118px 22px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(61,31,95,.10);transition:transform .3s}
+  .material:hover{transform:translateY(-6px)}
+  .material .bolha{position:absolute;left:50%;top:-62px;width:168px;height:168px;transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,var(--lavanda) 55%,var(--lilas2));display:grid;place-items:center;box-shadow:0 12px 24px rgba(61,31,95,.15)}
+  .material .bolha img{width:118%;max-width:none;filter:drop-shadow(0 10px 10px rgba(61,31,95,.3));transition:transform .4s}
+  .material:hover .bolha img{transform:rotate(-6deg) scale(1.06)}
+  .material h3{font-size:22px;color:var(--roxo-esc);line-height:1.2}
   .material p{font-size:15px;color:var(--tinta-suave);flex:1}
-  .material .botao{align-self:flex-start;font-size:15px;padding:10px 18px}
-  .material.destaque{background:var(--roxo);border-color:var(--roxo);color:#fff}
-  .material.destaque h3{color:#fff}
-  .material.destaque p{color:rgba(255,255,255,.88)}
-  .material.destaque .icone{background:rgba(255,255,255,.18)}
+  .material .rodape-card{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .material .tag{font-size:13px;font-weight:600;color:var(--orquidea);letter-spacing:.06em;text-transform:uppercase}
+  .material .ir{width:52px;height:52px;border-radius:50%;background:var(--roxo);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:22px;
+    box-shadow:0 4px 0 rgba(61,31,95,.3);transition:.2s;flex:none}
+  .material .ir:hover{background:var(--rosa);color:var(--roxo-esc);transform:rotate(-20deg)}
+  .material.jogo{background:linear-gradient(160deg,var(--roxo),var(--roxo-esc));border-color:var(--roxo)}
+  .material.jogo h3{color:#fff}.material.jogo p{color:rgba(255,255,255,.85)}.material.jogo .tag{color:var(--rosa)}
+  .material.jogo .ir{background:#fff;color:var(--roxo)}
+  .material.jogo .bolha{background:radial-gradient(circle at 35% 30%,#fff,var(--rosa2) 55%,var(--rosa))}
 
-  /* ---------- oficinas (bloco duplo) ---------- */
-  .bloco-duplo{background:linear-gradient(135deg,var(--lilas) 0%,#C9A3E6 50%,var(--rosa) 100%);border-radius:var(--raio);padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .cartao-claro{background:rgba(255,255,255,.88);border-radius:22px;padding:22px}
-  .cartao-claro h3{font-size:22px;color:var(--roxo-esc);margin-bottom:4px}
-  .cartao-claro .quando{font-size:14px;color:var(--tinta-suave);margin-bottom:12px}
-  .cartao-claro ol{padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px}
-  .datas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .datas span{background:var(--lavanda);color:var(--roxo);font-weight:600;border-radius:12px;padding:4px 10px;font-size:14px}
+  /* ---------- banner do jogo com notebook e personagens em pixel art ---------- */
+  .banner-jogo{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center;background:linear-gradient(135deg,var(--rosa2),var(--lavanda) 60%,var(--lilas2));
+    border-radius:var(--raio);padding:30px;position:relative;overflow:hidden}
+  .banner-jogo h2{font-size:clamp(28px,3.8vw,42px);line-height:1.05;color:var(--roxo-esc);font-weight:600}
+  .banner-jogo h2 .acento{color:var(--roxo);font-size:1.15em}
+  .banner-jogo p{color:var(--tinta-suave);margin:10px 0 16px;max-width:420px}
+  .tela-jogo{background:var(--roxo-noite);border-radius:12px;aspect-ratio:16/10;position:relative;overflow:hidden;
+    background-image:linear-gradient(rgba(180,143,219,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(180,143,219,.12) 1px,transparent 1px);background-size:22px 22px}
+  .tela-jogo .titulo-pixel{position:absolute;top:12%;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:clamp(18px,2.6vw,28px);letter-spacing:.06em;text-shadow:3px 3px 0 var(--roxo)}
+  .tela-jogo .titulo-pixel small{display:block;font-size:.5em;color:var(--rosa);letter-spacing:.2em;text-shadow:none;animation:acende 1.4s steps(2) infinite}
+  .tela-jogo .chao{position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#4B2A74 0 22px,#3D1F5F 22px 44px);border-top:4px solid var(--orquidea)}
+  .desfile{position:absolute;bottom:22%;left:0;height:64px;width:960px;background:url(img/jogo-personagens.png) 0 0/960px 64px repeat-x;image-rendering:pixelated;animation:desfila 14s linear infinite}
+  @keyframes desfila{from{transform:translateX(-50%)}to{transform:translateX(10%)}}
+  .tela-jogo .desfile{z-index:2}
 
-  /* ---------- galeria ---------- */
-  .galeria-bloco{background:var(--roxo);border-radius:var(--raio);padding:24px;color:#fff}
-  .galeria-topo{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-  .galeria-topo h2{font-size:clamp(26px,3.6vw,38px);font-weight:600}
-  .galeria-topo p{max-width:420px;font-size:15px;opacity:.9}
-  .galeria{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-  .galeria img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:3px solid rgba(255,255,255,.9)}
+  /* ---------- oficinas: cartões em formato de ingresso ---------- */
+  .ingressos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .ingresso{--corte:124px;align-content:start;position:relative;background:#fff;border-radius:26px;padding:24px 26px 22px;display:grid;grid-template-columns:1fr auto;gap:4px 18px;
+    --furo:radial-gradient(circle 16px at 0 var(--corte),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 16px at 100% var(--corte),#0000 98%,#000) right/51% 100% no-repeat;
+    -webkit-mask:var(--furo);mask:var(--furo);box-shadow:0 10px 30px rgba(61,31,95,.1)}
+  .ingresso.lilas{background:linear-gradient(150deg,var(--lilas2),var(--lavanda))}
+  .ingresso.rosa{background:linear-gradient(150deg,var(--rosa2),#FCE9F3)}
+  .ingresso h3{font-size:24px;color:var(--roxo-esc);line-height:1.15;min-height:2.3em}
+  .ingresso .quando{font-size:14px;color:var(--tinta-suave)}
+  .ingresso .numero{grid-row:1/3;grid-column:2;align-self:start;font-family:var(--script);font-style:italic;font-size:54px;line-height:1;color:var(--roxo)}
+  .ingresso .picote{grid-column:1/-1;border-top:2px dashed rgba(102,58,148,.3);margin:14px 6px 12px}
+  .ingresso ol{grid-column:1/-1;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:n}
+  .ingresso li{counter-increment:n;display:flex;gap:10px;align-items:baseline;font-size:15px}
+  .ingresso li::before{content:counter(n);flex:none;width:24px;height:24px;border-radius:50%;background:var(--roxo);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
+  .datas{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .datas span{background:rgba(255,255,255,.85);color:var(--roxo);font-weight:600;border-radius:12px;padding:4px 12px;font-size:14px;border:1.5px solid var(--lilas2)}
+
+  /* ---------- galeria: polaroides inclinadas ---------- */
+  .galeria-bloco{background:var(--roxo-esc);border-radius:var(--raio);padding:30px 26px 34px;color:#fff;position:relative;overflow:hidden}
+  .galeria-bloco .trilhas{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+  .galeria-topo{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+  .galeria-topo h2{font-size:clamp(28px,3.8vw,42px);font-weight:600;line-height:1.05}
+  .galeria-topo h2 .acento{color:var(--rosa);font-size:1.2em}
+  .galeria-topo p{max-width:380px;font-size:15px;opacity:.88}
+  .galeria{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:26px 16px}
+  .galeria figure{background:#fff;padding:8px 8px 28px;border-radius:10px;box-shadow:0 14px 26px rgba(0,0,0,.3);transition:transform .35s}
+  .galeria figure:nth-child(5n+1){transform:rotate(-5deg)}
+  .galeria figure:nth-child(5n+2){transform:rotate(3deg) translateY(14px)}
+  .galeria figure:nth-child(5n+3){transform:rotate(-2deg)}
+  .galeria figure:nth-child(5n+4){transform:rotate(4deg) translateY(10px)}
+  .galeria figure:nth-child(5n+0){transform:rotate(-3deg)}
+  .galeria figure:hover{transform:rotate(0) scale(1.06);z-index:2}
+  .galeria img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px}
+
+  /* ---------- turmas anteriores: linha do tempo como uma trilha de circuito ---------- */
+  .linha-tempo{position:relative}
+  .trilho-turmas{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:34px 6px 18px;position:relative}
+  .trilho-turmas::-webkit-scrollbar{display:none}
+  .trilho-turmas::before{content:"";position:absolute;left:0;top:47px;height:4px;width:calc(7 * (min(340px,78vw) + 22px));background:repeating-linear-gradient(90deg,var(--lilas) 0 18px,var(--lilas2) 18px 26px);border-radius:4px}
+  .turma{flex:0 0 min(340px,78vw);scroll-snap-align:start;position:relative;background:#fff;border-radius:22px;padding:10px;box-shadow:0 10px 26px rgba(61,31,95,.14)}
+  .turma img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+  .turma .ano{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:var(--roxo);color:#fff;font-weight:600;font-size:16px;
+    border-radius:999px;padding:4px 16px;border:3px solid var(--creme);box-shadow:0 0 0 3px var(--lilas)}
+  .linha-tempo .seta{top:55%}
+  .linha-tempo .seta.esq{left:-6px}.linha-tempo .seta.dir{right:-6px}
 
   /* ---------- seja monitora ---------- */
-  .monitora{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--rosa) 0%,#C77DD8 55%,var(--roxo) 100%);border-radius:var(--raio);padding:28px;color:#fff;display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:center}
-  .monitora::after{content:"";position:absolute;right:-70px;bottom:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 70%)}
+  .monitora{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--rosa) 0%,var(--orquidea) 55%,var(--roxo) 100%);border-radius:var(--raio);
+    padding:32px;color:#fff;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}
   .monitora>*{position:relative;z-index:1}
   .monitora-texto{display:flex;flex-direction:column;gap:10px}
-  .monitora h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1}
+  .monitora h2{font-size:clamp(28px,3.6vw,40px);line-height:1.08}
+  .monitora h2 .acento{font-size:1.2em}
   .monitora p{font-size:16px;max-width:520px}
   .monitora .lista-check li::before{color:#fff}
-  .monitora-acao{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+  .monitora-acao{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  .monitora-acao .foto-marta{width:min(300px,100%);filter:drop-shadow(0 18px 22px rgba(36,18,58,.35));-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
   .monitora-acao .botao{font-size:18px;padding:15px 28px}
   .monitora-acao small{font-size:14px;opacity:.9}
 
-  /* ---------- contato ---------- */
-  .contatos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;text-align:left}
-  .cartao-contato{border:2px solid var(--lilas2);background:var(--lavanda2);border-radius:var(--raio);padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .cartao-contato .icone{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--lilas2);flex:none}
+  /* ---------- contato: título em pílula sobre a barra (ideia do template) ---------- */
+  .contato-barra{position:relative;margin-top:26px}
+  .contato-barra .pill{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);background:var(--roxo);color:#fff;font-size:clamp(24px,3vw,32px);font-weight:600;
+    border-radius:999px;padding:6px 40px;box-shadow:0 8px 20px rgba(61,31,95,.25);white-space:nowrap;z-index:2}
+  .contatos{display:grid;grid-template-columns:1fr 1fr;gap:18px;border:2px solid var(--lilas2);border-radius:var(--raio);padding:44px 18px 18px;background:rgba(248,242,253,.7)}
+  .cartao-contato{background:#fff;border-radius:22px;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .cartao-contato .icone{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--lavanda);flex:none}
   .cartao-contato>div:nth-child(2){flex:1;min-width:180px}
   .cartao-contato h3{font-size:20px;color:var(--roxo-esc);line-height:1.2}
   .cartao-contato p{font-size:15px;color:var(--tinta-suave)}
@@ -137,7 +280,7 @@
   .cartao-contato .botao{font-size:15px;padding:10px 18px;max-width:100%;overflow-wrap:anywhere}
 
   /* ---------- rodapé ---------- */
-  .rodape{background:linear-gradient(135deg,var(--roxo-esc),var(--roxo));border-radius:var(--raio);padding:26px;color:#fff;display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+  .rodape{background:linear-gradient(135deg,var(--roxo-noite),var(--roxo-esc) 60%,var(--roxo));border-radius:var(--raio);padding:28px;color:#fff;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;position:relative;overflow:hidden}
   .rodape h4{font-size:16px;margin-bottom:8px;opacity:.85;font-weight:500}
   .rodape nav{display:flex;flex-direction:column;gap:4px}
   .rodape nav a{text-decoration:none;opacity:.92}
@@ -145,25 +288,42 @@
   .parceiros{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .parceiros span{background:#fff;border-radius:14px;padding:8px 10px;display:grid;place-items:center;height:56px}
   .parceiros img{max-height:40px;width:auto;max-width:110px}
-  .credito{grid-column:1/-1;font-size:13px;opacity:.75;border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
+  .resistor{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:0;margin:2px 0 -4px}
+  .resistor .fio{height:3px;flex:1;max-width:220px;background:linear-gradient(90deg,transparent,#C9C2D3)}
+  .resistor .fio.d{background:linear-gradient(90deg,#C9C2D3,transparent)}
+  .resistor .corpo{display:flex;align-items:center;gap:12px;background:#E9D9C2;border-radius:14px;padding:0 18px;height:30px}
+  .resistor .corpo i{width:9px;height:30px}
+  .credito{grid-column:1/-1;font-size:13px;opacity:.75;border-top:1px solid rgba(255,255,255,.2);padding-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+  /* animação de entrada ao rolar */
+  .aparece{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .aparece.visivel{opacity:1;transform:none}
 
   /* ---------- celular ---------- */
-  @media (max-width:820px){
+  @media (max-width:880px){
     body{padding:10px 8px 24px}
-    .folha{padding:10px;gap:14px;border-radius:28px}
-    .menu{display:none}
-    .hero,.sobre,.bloco-duplo,.rodape{grid-template-columns:1fr}
-    .hero-principal{min-height:auto;padding:26px 22px}
-    .materiais{grid-template-columns:1fr}
+    .folha{padding:10px;gap:18px;border-radius:28px}
+    .menu,.arroba{display:none}
+    .hero,.sobre,.banner-jogo,.ingressos,.rodape,.monitora,.contatos{grid-template-columns:1fr}
+    .hero-texto{min-height:auto;padding:28px 22px}
+    .destaques{grid-template-columns:repeat(2,1fr)}
+    .festao{margin:0 -10px 20px}
+    .letreiro div>*:not(:first-child){display:none}
+    .letreiro div{font-size:22px}
+    .materiais{grid-template-columns:1fr;gap:84px;margin-top:80px}
     .galeria{grid-template-columns:repeat(2,1fr)}
-    .galeria img:last-child{display:none}
-    .carrossel{min-height:auto;aspect-ratio:4/5}
-    .contatos,.monitora{grid-template-columns:1fr}
-    .monitora{padding:24px 22px}
+    .banner-jogo{padding:22px}
   }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.aparece{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+
+<!-- fundo decorativo -->
+<div class="fundo" aria-hidden="true">
+  <div class="cena"></div><div class="tinta"></div>
+</div>
+
 <div class="folha">
 
   <!-- TOPO -->
@@ -174,42 +334,86 @@
       <a href="#materiais">Materiais</a>
       <a href="#oficinas">Oficinas</a>
       <a href="#galeria">Fotos</a>
+      <a href="#turmas">Turmas</a>
       <a href="#monitora">Seja monitora</a>
       <a href="#contato">Contato</a>
     </nav>
-    <a class="btn-ig" href="https://www.instagram.com/lab_eletronica/" target="_blank" rel="noopener" aria-label="Instagram do LABé">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
-    </a>
+    <div class="topo-dir">
+      <a class="arroba" href="https://www.instagram.com/lab_eletronica/" target="_blank" rel="noopener">@lab_eletronica</a>
+      <a class="btn-ig" href="https://www.instagram.com/lab_eletronica/" target="_blank" rel="noopener" aria-label="Instagram do LABé">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+      </a>
+    </div>
   </header>
 
   <!-- HERO -->
   <section class="hero" id="inicio">
-    <div class="hero-principal">
+    <div class="hero-texto">
+      <svg class="trilhas" viewBox="0 0 600 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g class="trilha" stroke="rgba(255,255,255,.18)">
+          <path d="M0 400 H120 L160 360 H330 L370 400 H600"/><path d="M600 60 H470 L430 100 V200 L470 240 H600"/><path d="M40 0 V60 L80 100 H200"/>
+        </g>
+        <g>
+          <path class="pulso" pathLength="1000" stroke="#F39BC9" d="M0 400 H120 L160 360 H330 L370 400 H600"/>
+          <path class="pulso" pathLength="1000" stroke="#DCC6F2" style="animation-delay:-2s;animation-duration:5s" d="M600 60 H470 L430 100 V200 L470 240 H600"/>
+          <path class="pulso" pathLength="1000" stroke="#F39BC9" style="animation-delay:-1s;animation-duration:3s" d="M40 0 V60 L80 100 H200"/>
+        </g>
+        <g fill="#663A94" stroke="rgba(255,255,255,.4)" class="pad"><circle cx="200" cy="100" r="5"/><circle cx="600" cy="240" r="5"/></g>
+      </svg>
+      <span class="brilho" style="right:9%;top:12%">✦</span>
+      <span class="brilho" style="right:24%;top:30%;font-size:12px;animation-delay:1s">✦</span>
       <div>
-        <img class="logo-grande" src="img/logo_labe.png" alt="LABé">
-        <h1>Mulheres no<br><span>Laboratório de Eletrônica</span></h1>
+        <span class="pilula">projeto de extensão ✦ UFABC</span>
+        <h1 style="margin-top:16px">Mulheres no Laboratório de <span class="acento">Eletrônica<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 14 C 70 4, 180 2, 296 12"/></svg></span></h1>
       </div>
+      <p class="hero-sub">Oficinas práticas de eletrônica e Arduino para mulheres. Não precisa de conhecimento prévio!</p>
       <div class="hero-baixo">
-        <p>Projeto de extensão da UFABC com oficinas práticas de eletrônica e Arduino para mulheres. Não precisa de conhecimento prévio!</p>
+        <div class="hero-acoes">
+          <a class="botao" href="#oficinas">Ver oficinas</a>
+          <a class="botao vazado" href="https://bliss-vital.github.io/labe-jogo/" target="_blank" rel="noopener">🎮 Jogar</a>
+        </div>
         <div class="selo"><b>UFABC · Santo André</b>sábados, das 9h às 12h</div>
       </div>
     </div>
 
-    <div class="hero-lateral">
-      <div class="cartao-jogo">
-        <span class="pilula">novo ✦ jogo online</span>
-        <h2>Aprenda eletrônica jogando</h2>
-        <p>Monte circuitos numa bancada virtual, converse com as monitoras e enfrente o chefão final: o osciloscópio!</p>
-        <a class="botao" href="https://bliss-vital.github.io/labe-jogo/" target="_blank" rel="noopener">🎮 Jogar agora</a>
-      </div>
-      <div class="foto-hero"><img src="img/foto8.webp" alt="Turma da oficina do LABé reunida no laboratório"></div>
+    <figure class="hero-palco">
+      <div class="monitor"><img class="foto-turma" src="img/turma-a.webp" alt="Turma A do LABé reunida no laboratório, sorrindo para a foto"><span class="marca-monitor">LABé</span><span class="led"></span></div>
+      <div class="pescoco"></div><div class="pe"></div>
+    </figure>
+  </section>
+
+  <!-- DESTAQUES -->
+  <section class="destaques">
+    <div class="destaque">
+      <div class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h6l2-5 3 10 3-10 3 10 3-10 2 5h6"/></svg></div>
+      <b>Sem pré-requisito</b><span>não precisa saber nada antes</span>
+    </div>
+    <div class="destaque">
+      <div class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l12 10-12 10z"/><path d="M22 6v20M2 16h8M22 16h8"/><path d="M15 4l3-3M19 6l3-3"/></svg></div>
+      <b>Mão na massa</b><span>protoboard, LEDs e Arduino</span>
+    </div>
+    <div class="destaque">
+      <div class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M6 15c2-6 4-6 5 0s3 6 5 0 3-6 5 0 3 6 5 0"/><path d="M10 28h12"/></svg></div>
+      <b>Equipamentos de verdade</b><span>multímetro e osciloscópio</span>
+    </div>
+    <div class="destaque">
+      <div class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="10" r="4"/><circle cx="22" cy="11" r="3"/><path d="M3 27c0-5 4-9 8-9s8 4 8 9M19 19c1-1 2-1 3-1 4 0 7 3 7 8"/></svg></div>
+      <b>Monitoras com você</b><span>ambiente acolhedor na bancada</span>
     </div>
   </section>
 
+  <!-- FAIXA COM FESTÃO -->
+  <div class="festao" aria-hidden="true">
+    <div class="letreiro"><div>
+      <span>ciência feita <span class="acento">por elas</span></span><em>✦</em><span>resistores</span><em>✦</em><span>protoboard</span><em>✦</em><span>LEDs</span><em>✦</em><span>multímetro</span><em>✦</em><span>osciloscópio</span><em>✦</em><span>Arduino</span>
+    </div></div>
+  </div>
+
   <!-- SOBRE -->
-  <section class="sobre" id="sobre">
+  <section class="sobre aparece" id="sobre">
     <div class="sobre-texto">
-      <h2 class="titulo">Sobre nós</h2>
+      <span class="sobrelinha">sobre nós</span>
+      <h2>Um laboratório de portas <span class="acento">abertas<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 12 C 80 2, 200 4, 296 14"/></svg></span></h2>
       <p>O <strong>LABé – Mulheres no Laboratório de Eletrônica</strong> é um projeto de extensão da UFABC que abre as portas do laboratório para mulheres que querem aprender eletrônica na prática.</p>
       <p>Nas oficinas, a gente monta circuitos de verdade, aprende a usar os equipamentos do laboratório e programa o Arduino, sempre num ambiente acolhedor e com monitoras ao lado.</p>
       <ul class="lista-check">
@@ -219,94 +423,189 @@
       </ul>
     </div>
 
-    <div class="carrossel" data-carrossel>
-      <div class="trilho">
-        <figure><img src="img/foto2.webp" alt="Participantes medindo um circuito com multímetro"></figure>
-        <figure><img src="img/foto5.webp" alt="Monitora explicando o conteúdo no projetor"></figure>
-        <figure><img src="img/foto7.webp" alt="Participante montando circuito na protoboard"></figure>
-        <figure><img src="img/foto0.webp" alt="Participantes na bancada com osciloscópios"></figure>
-        <figure><img src="img/foto4.webp" alt="Participante programando o Arduino"></figure>
+    <div class="notebook">
+      <div class="tela">
+        <div class="carrossel" data-carrossel>
+          <div class="trilho">
+            <figure><img src="img/foto8.webp" alt="Turma da oficina do LABé reunida no laboratório"></figure>
+            <figure><img src="img/passando1.webp" alt="Participantes na sala do laboratório durante a oficina"></figure>
+            <figure><img src="img/passando2.webp" alt="Participantes montando um circuito juntas na bancada"></figure>
+            <figure><img src="img/passando3.webp" alt="Participantes programando o Arduino no computador"></figure>
+            <figure><img src="img/aula-quadro.webp" alt="Monitoras explicando o circuito no quadro para a turma"></figure>
+            <figure><img src="img/solda1.webp" alt="Participante soldando uma placa vermelha com óculos de proteção"></figure>
+            <figure><img src="img/passando5.webp" alt="Participante trabalhando na bancada com os equipamentos do laboratório"></figure>
+          </div>
+          <button class="seta esq" aria-label="Foto anterior">‹</button>
+          <button class="seta dir" aria-label="Próxima foto">›</button>
+          <div class="pontos"></div>
+        </div>
       </div>
-      <button class="seta esq" aria-label="Foto anterior">‹</button>
-      <button class="seta dir" aria-label="Próxima foto">›</button>
-      <div class="pontos"></div>
+      <div class="base"></div>
     </div>
   </section>
 
+  <!-- divisória: sinal de osciloscópio -->
+  <div class="osc" aria-hidden="true">
+    <svg viewBox="0 0 2400 46" preserveAspectRatio="none">
+      <line class="grade" x1="0" y1="23" x2="2400" y2="23"/>
+      <g>
+        <path class="sinal" d="M0 23 Q 30 2 60 23 T 120 23 T 180 23 T 240 23 T 300 23 T 360 23 T 420 23 T 480 23 T 540 23 T 600 23 T 660 23 T 720 23 T 780 23 T 840 23 T 900 23 T 960 23 T 1020 23 T 1080 23 T 1140 23 T 1200 23 T 1260 23 T 1320 23 T 1380 23 T 1440 23 T 1500 23 T 1560 23 T 1620 23 T 1680 23 T 1740 23 T 1800 23 T 1860 23 T 1920 23 T 1980 23 T 2040 23 T 2100 23 T 2160 23 T 2220 23 T 2280 23 T 2340 23 T 2400 23"/>
+        <path class="sinal2" d="M0 23 Q 60 40 120 23 T 240 23 T 360 23 T 480 23 T 600 23 T 720 23 T 840 23 T 960 23 T 1080 23 T 1200 23 T 1320 23 T 1440 23 T 1560 23 T 1680 23 T 1800 23 T 1920 23 T 2040 23 T 2160 23 T 2280 23 T 2400 23"/>
+      </g>
+    </svg>
+  </div>
+
   <!-- MATERIAIS -->
-  <section id="materiais" class="centro">
-    <h2 class="titulo">Materiais</h2>
-    <div class="materiais" style="text-align:left">
-      <article class="material destaque">
-        <div class="icone">🎮</div>
+  <section id="materiais" class="aparece">
+    <div class="cabeca">
+      <span class="sobrelinha">para estudar em casa</span>
+      <h2>Nossos <span class="acento">materiais<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 14 C 70 4, 180 2, 296 12"/></svg></span></h2>
+    </div>
+    <div class="materiais">
+      <article class="material jogo">
+        <div class="bolha"><img src="img/eletronica/osciloscopio.webp" alt=""></div>
+        <span class="tag">jogo online</span>
         <h3>Jogo do LABé</h3>
         <p>Um jogo em pixel art com todas as oficinas: tensão, corrente, resistores, LEDs, motores, Arduino e osciloscópio.</p>
-        <a class="botao" href="https://bliss-vital.github.io/labe-jogo/" target="_blank" rel="noopener">Jogar</a>
+        <div class="rodape-card"><span class="tag">jogar agora</span><a class="ir" href="https://bliss-vital.github.io/labe-jogo/" target="_blank" rel="noopener" aria-label="Jogar o jogo do LABé">➜</a></div>
       </article>
       <article class="material">
-        <div class="icone">📘</div>
+        <div class="bolha"><img src="img/eletronica/arduino.webp" alt=""></div>
+        <span class="tag">PDF</span>
         <h3>Apostila de Arduino</h3>
         <p>Todo o conteúdo da oficina de Arduino: placa, componentes, código e as práticas passo a passo.</p>
         <!-- TROCAR: link do Google Drive da apostila -->
-        <a class="botao roxo" href="#" target="_blank" rel="noopener">Abrir PDF</a>
+        <div class="rodape-card"><span class="tag">abrir PDF</span><a class="ir" href="#" target="_blank" rel="noopener" aria-label="Abrir a apostila de Arduino">➜</a></div>
       </article>
       <article class="material">
-        <div class="icone">📊</div>
+        <div class="bolha"><img src="img/eletronica/multimetro.webp" alt=""></div>
+        <span class="tag">slides</span>
         <h3>Slides das oficinas</h3>
         <p>Os slides apresentados nos encontros, para revisar com calma em casa.</p>
         <!-- TROCAR: link do Google Drive dos slides -->
-        <a class="botao roxo" href="#" target="_blank" rel="noopener">Ver slides</a>
+        <div class="rodape-card"><span class="tag">ver slides</span><a class="ir" href="#" target="_blank" rel="noopener" aria-label="Ver os slides das oficinas">➜</a></div>
       </article>
+    </div>
+  </section>
+
+  <!-- BANNER DO JOGO -->
+  <section class="banner-jogo aparece">
+    <div>
+      <span class="pilula">novo ✦ jogo online</span>
+      <h2 style="margin-top:12px">Aprenda eletrônica <span class="acento">jogando<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 12 C 80 2, 200 4, 296 14"/></svg></span></h2>
+      <p>Monte circuitos numa bancada virtual, converse com as monitoras e enfrente o chefão final: o osciloscópio!</p>
+      <a class="botao roxo" href="https://bliss-vital.github.io/labe-jogo/" target="_blank" rel="noopener">🎮 Jogar agora</a>
+    </div>
+    <div class="notebook">
+      <div class="tela">
+        <div class="tela-jogo">
+          <div class="titulo-pixel">LABé: O JOGO<small>▶ aperte start</small></div>
+          <div class="desfile" role="img" aria-label="Personagens do jogo em pixel art"></div>
+          <div class="chao"></div>
+        </div>
+      </div>
+      <div class="base"></div>
     </div>
   </section>
 
   <!-- OFICINAS -->
-  <section id="oficinas" class="centro">
-    <h2 class="titulo claro">Oficinas</h2>
-    <div class="bloco-duplo" style="text-align:left;margin-top:14px">
-      <div class="cartao-claro">
+  <section id="oficinas" class="aparece">
+    <div class="cabeca">
+      <span class="sobrelinha">agenda</span>
+      <h2>Nossas <span class="acento">oficinas<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 14 C 70 4, 180 2, 296 12"/></svg></span></h2>
+    </div>
+    <div class="ingressos">
+      <div class="ingresso lilas">
         <h3>Eletrônica no laboratório</h3>
+        <span class="numero">01</span>
         <p class="quando">Labs 405-1 e 407-1 · 9h às 12h</p>
-        <div class="datas"><span>08/08</span><span>15/08</span><span>22/08</span></div>
+        <div class="picote"></div>
         <ol>
           <li>Bancada, tensão, corrente e resistência</li>
           <li>Resistores, protoboard e o primeiro LED</li>
           <li>Medindo com multímetro e osciloscópio</li>
         </ol>
       </div>
-      <div class="cartao-claro">
+      <div class="ingresso rosa">
         <h3>Oficina de Arduino</h3>
+        <span class="numero">02</span>
         <p class="quando">Lab 504-1 · 9h às 12h</p>
-        <div class="datas"><span>28/11</span><span>05/12</span><span>12/12</span></div>
+        <div class="picote"></div>
         <ol>
           <li>O que é o Arduino e o primeiro código: piscar um LED</li>
           <li>Buzzer com botão</li>
           <li>Servo motor</li>
         </ol>
       </div>
+      <div class="ingresso lilas">
+        <h3>Curso de Solda Eletrônica</h3>
+        <span class="numero">03</span>
+        <!-- TROCAR: local, horário e tópicos do curso de solda -->
+        <p class="quando">Laboratório da UFABC · 9h às 12h</p>
+        <div class="picote"></div>
+        <ol>
+          <li>Segurança e uso do ferro de solda</li>
+          <li>Soldando componentes na placa</li>
+          <li>Montando um circuito soldado</li>
+        </ol>
+      </div>
     </div>
   </section>
 
   <!-- GALERIA -->
-  <section class="galeria-bloco" id="galeria">
+  <section class="galeria-bloco aparece" id="galeria">
+    <svg class="trilhas" viewBox="0 0 1100 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g class="trilha" stroke="rgba(180,143,219,.35)"><path d="M0 60 H200 L240 100 H500"/><path d="M1100 380 H860 L820 340 H600"/></g>
+      <path class="pulso" pathLength="1000" stroke="#F39BC9" d="M0 60 H200 L240 100 H500"/>
+      <path class="pulso" pathLength="1000" stroke="#DCC6F2" style="animation-delay:-2s" d="M1100 380 H860 L820 340 H600"/>
+    </svg>
     <div class="galeria-topo">
-      <h2>Memórias das oficinas ♡</h2>
+      <h2>Memórias das <span class="acento">oficinas</span> ♡</h2>
       <p>Um pouquinho do que já rolou no laboratório. Vem fazer parte da próxima turma!</p>
     </div>
     <div class="galeria">
-      <img src="img/foto1.webp" alt="Participante ajustando o osciloscópio" loading="lazy">
-      <img src="img/foto6.webp" alt="Bancada com multímetro e protoboard" loading="lazy">
-      <img src="img/foto3.webp" alt="Participante programando no computador" loading="lazy">
-      <img src="img/foto9.webp" alt="Participantes trabalhando na bancada" loading="lazy">
-      <img src="img/foto7.webp" alt="Participante montando circuito" loading="lazy">
+      <figure><img src="img/foto1.webp" alt="Participante ajustando o osciloscópio" loading="lazy"></figure>
+      <figure><img src="img/foto6.webp" alt="Bancada com multímetro e protoboard" loading="lazy"></figure>
+      <figure><img src="img/foto3.webp" alt="Participante programando no computador" loading="lazy"></figure>
+      <figure><img src="img/foto9.webp" alt="Participantes trabalhando na bancada" loading="lazy"></figure>
+      <figure><img src="img/foto7.webp" alt="Participante montando circuito" loading="lazy"></figure>
+      <figure><img src="img/solda-arvores.webp" alt="Duas participantes sorrindo e mostrando as árvores de Natal de LED que soldaram" loading="lazy"></figure>
+      <figure><img src="img/solda2.webp" alt="Participantes soldando placas verdes na bancada" loading="lazy"></figure>
+      <figure><img src="img/solda4.webp" alt="Participante soldando um componente de perto" loading="lazy"></figure>
+      <figure><img src="img/solda5.webp" alt="Duas participantes soldando placas de circuito" loading="lazy"></figure>
+      <figure><img src="img/solda3.webp" alt="Bancada do laboratório durante a oficina de solda" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <!-- TURMAS ANTERIORES -->
+  <section id="turmas" class="aparece">
+    <div class="cabeca">
+      <span class="sobrelinha">desde 2024</span>
+      <h2>Turmas <span class="acento">anteriores<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 14 C 70 4, 180 2, 296 12"/></svg></span></h2>
+      <p>Cada turma deixou sua marca no laboratório. Obrigada a todas que já passaram por aqui ♡</p>
+    </div>
+    <div class="linha-tempo" data-linha-tempo>
+      <button class="seta esq" aria-label="Turmas anteriores">‹</button>
+      <div class="trilho-turmas">
+        <figure class="turma"><span class="ano">2024</span><img src="img/turma-2024.webp" alt="Turma de 2024 do LABé no laboratório" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2025.1</span><img src="img/turma-2025-1.webp" alt="Primeira turma de 2025 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2025.2</span><img src="img/turma-2025-2.webp" alt="Segunda turma de 2025 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2025.3</span><img src="img/turma-2025-3.webp" alt="Terceira turma de 2025 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2026.1</span><img src="img/turma-2026-1.webp" alt="Primeira turma de 2026 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2026.2</span><img src="img/turma-2026-2.webp" alt="Segunda turma de 2026 do LABé" loading="lazy"></figure>
+        <figure class="turma"><span class="ano">2026.3</span><img src="img/turma-2026-3.webp" alt="Terceira turma de 2026 do LABé" loading="lazy"></figure>
+      </div>
+      <button class="seta dir" aria-label="Próximas turmas">›</button>
     </div>
   </section>
 
   <!-- SEJA MONITORA -->
-  <section class="monitora" id="monitora">
+  <section class="monitora aparece" id="monitora">
+    <span class="brilho" style="left:4%;top:10%">✦</span>
+    <span class="brilho" style="left:46%;bottom:12%;font-size:13px;animation-delay:1.4s">✦</span>
     <div class="monitora-texto">
       <span class="pilula">inscrições ✦ monitoria</span>
-      <h2>Quer ser monitora do LABé?</h2>
+      <h2>Quer ser <span class="acento">monitora</span> do LABé?</h2>
       <p>Estuda na UFABC e gosta de eletrônica? Venha ajudar a conduzir as oficinas, acompanhar as participantes na bancada e criar materiais com a gente!</p>
       <ul class="lista-check">
         <li>Experiência com ensino e extensão</li>
@@ -314,6 +613,7 @@
       </ul>
     </div>
     <div class="monitora-acao">
+      <img class="foto-marta" src="img/marta.webp" alt="Marta sorrindo e segurando modelos grandes de capacitores">
       <!-- TROCAR: link do Google Forms de inscrição de monitoras -->
       <a class="botao" href="#" target="_blank" rel="noopener">Quero me inscrever ➜</a>
       <small>As inscrições abrem em breve</small>
@@ -321,8 +621,8 @@
   </section>
 
   <!-- CONTATO -->
-  <section id="contato" class="centro">
-    <h2 class="titulo">Contato</h2>
+  <section id="contato" class="contato-barra aparece">
+    <h2 class="pill">Contato</h2>
     <div class="contatos">
       <div class="cartao-contato">
         <div class="icone">📸</div>
@@ -364,10 +664,17 @@
         <a href="#materiais">Jogo, apostila e slides</a>
         <a href="#oficinas">Oficinas</a>
         <a href="#galeria">Fotos</a>
+        <a href="#turmas">Turmas anteriores</a>
         <a href="#monitora">Seja monitora</a>
       </nav>
     </div>
-    <p class="credito">LABé · Mulheres no Laboratório de Eletrônica · Projeto de extensão da UFABC</p>
+    <!-- resistor com as cores do projeto -->
+    <div class="resistor" aria-hidden="true">
+      <span class="fio"></span>
+      <span class="corpo"><i style="background:#663A94"></i><i style="background:#B48FDB"></i><i style="background:#F39BC9"></i><i style="background:#3D1F5F;margin-left:10px"></i></span>
+      <span class="fio d"></span>
+    </div>
+    <p class="credito"><span>LABé · Mulheres no Laboratório de Eletrônica · Projeto de extensão da UFABC</span><span>feito com ♡ e muitos elétrons</span></p>
   </footer>
 </div>
 
@@ -391,6 +698,24 @@
     trilho.addEventListener('scroll', marcar, { passive: true });
     marcar();
   });
+
+  document.querySelectorAll('[data-linha-tempo]').forEach(function (l) {
+    var t = l.querySelector('.trilho-turmas');
+    function passo() { var c = t.querySelector('.turma'); return c ? c.offsetWidth + 22 : 300; }
+    l.querySelector('.esq').onclick = function () { t.scrollBy({ left: -passo(), behavior: 'smooth' }); };
+    l.querySelector('.dir').onclick = function () { t.scrollBy({ left: passo(), behavior: 'smooth' }); };
+  });
+
+  // seções aparecem ao rolar; os riscos das palavras em destaque se desenham
+  (function () {
+    var itens = document.querySelectorAll('.aparece, .hero .acento');
+    if (!('IntersectionObserver' in window)) { itens.forEach(function (e) { e.classList.add('visivel'); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); } });
+    }, { threshold: .15 });
+    itens.forEach(function (e) { io.observe(e); });
+  })();
 </script>
+<script src="js/intro.js"></script>
 </body>
 </html>
