@@ -6,6 +6,12 @@
   var alvoImg = document.querySelector('.topo .marca img');
   if (reduz || !alvoImg) return;
 
+  // só na primeira visita da sessão (voltar de outra página ou recarregar não repete)
+  try {
+    if (sessionStorage.getItem('labe-intro-vista')) return;
+    sessionStorage.setItem('labe-intro-vista', '1');
+  } catch (e) {}
+
   document.documentElement.classList.add('intro-on');
 
   var css = document.createElement('style');
@@ -136,8 +142,8 @@
   function comeca() {
     monta();
     requestAnimationFrame(quadro);
-    timers.push(setTimeout(mostraSlogan, 1700));
-    timers.push(setTimeout(voa, 4000));
+    timers.push(setTimeout(mostraSlogan, 1000));
+    timers.push(setTimeout(voa, 2600));
   }
   img.onload = function () {
     var f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('400 30px Fredoka'), document.fonts.load('600 30px Fredoka')]) : Promise.resolve();

@@ -53,6 +53,13 @@
   .arroba{font-size:14px;font-weight:500;color:var(--roxo);background:var(--rosa2);border-radius:999px;padding:7px 14px;text-decoration:none}
   .btn-ig{width:40px;height:40px;border-radius:50%;background:var(--lavanda);display:grid;place-items:center;color:var(--roxo);flex:none}
   .btn-ig svg{width:20px;height:20px}
+  /* botão ☰ do menu: só aparece no celular */
+  .btn-menu{display:none;width:44px;height:44px;border-radius:50%;border:none;background:var(--roxo);cursor:pointer;
+    flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none}
+  .btn-menu span{display:block;width:18px;height:2px;border-radius:2px;background:#fff;transition:transform .25s,opacity .2s}
+  .topo.aberto .btn-menu span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .topo.aberto .btn-menu span:nth-child(2){opacity:0}
+  .topo.aberto .btn-menu span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 
   /* ---------- botões ---------- */
   .botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:16px;border-radius:999px;padding:13px 24px;
@@ -303,7 +310,17 @@
   @media (max-width:880px){
     body{padding:10px 8px 24px}
     .folha{padding:10px;gap:18px;border-radius:28px}
-    .menu,.arroba{display:none}
+    .arroba{display:none}
+    /* topo fixo ao rolar + menu em painel */
+    .topo{position:sticky;top:6px;z-index:60;background:rgba(255,251,245,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+      border-radius:999px;padding:6px 6px 6px 10px;box-shadow:0 6px 18px rgba(36,18,58,.14)}
+    .btn-menu{display:flex}
+    .menu{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:2px;padding:8px;
+      border-radius:22px;background:#fff;box-shadow:0 16px 40px rgba(36,18,58,.25)}
+    .topo.aberto .menu{display:flex}
+    .menu a{font-size:17px;padding:12px 16px;border-radius:14px}
+    .menu a:active{background:var(--lavanda)}
+    section[id]{scroll-margin-top:76px}
     .hero,.sobre,.banner-jogo,.ingressos,.rodape,.monitora,.contatos{grid-template-columns:1fr}
     .hero-texto{min-height:auto;padding:28px 22px}
     .destaques{grid-template-columns:repeat(2,1fr)}
@@ -329,7 +346,7 @@
   <!-- TOPO -->
   <header class="topo">
     <a class="marca" href="#inicio"><img src="img/logo_labe.png" alt="LABé"></a>
-    <nav class="menu">
+    <nav class="menu" id="menu-principal" aria-label="Seções do site">
       <a href="#sobre">Sobre</a>
       <a href="#materiais">Materiais</a>
       <a href="#oficinas">Oficinas</a>
@@ -343,6 +360,9 @@
       <a class="btn-ig" href="https://www.instagram.com/lab_eletronica/" target="_blank" rel="noopener" aria-label="Instagram do LABé">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
       </a>
+      <button class="btn-menu" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </header>
 
@@ -377,7 +397,7 @@
     </div>
 
     <figure class="hero-palco">
-      <div class="monitor"><img class="foto-turma" src="img/turma-a.webp" alt="Turma A do LABé reunida no laboratório, sorrindo para a foto"><span class="marca-monitor">LABé</span><span class="led"></span></div>
+      <div class="monitor"><img fetchpriority="high" class="foto-turma" src="img/turma-a.webp" srcset="img/turma-a-m.webp 700w, img/turma-a.webp 1400w" sizes="(max-width:880px) 230px, 560px" alt="Turma A do LABé reunida no laboratório, sorrindo para a foto"><span class="marca-monitor">LABé</span><span class="led"></span></div>
       <div class="pescoco"></div><div class="pe"></div>
     </figure>
   </section>
@@ -427,13 +447,13 @@
       <div class="tela">
         <div class="carrossel" data-carrossel>
           <div class="trilho">
-            <figure><img src="img/foto8.webp" alt="Turma da oficina do LABé reunida no laboratório"></figure>
-            <figure><img src="img/passando1.webp" alt="Participantes na sala do laboratório durante a oficina"></figure>
-            <figure><img src="img/passando2.webp" alt="Participantes montando um circuito juntas na bancada"></figure>
-            <figure><img src="img/passando3.webp" alt="Participantes programando o Arduino no computador"></figure>
-            <figure><img src="img/aula-quadro.webp" alt="Monitoras explicando o circuito no quadro para a turma"></figure>
-            <figure><img src="img/solda1.webp" alt="Participante soldando uma placa vermelha com óculos de proteção"></figure>
-            <figure><img src="img/passando5.webp" alt="Participante trabalhando na bancada com os equipamentos do laboratório"></figure>
+            <figure><img loading="lazy" decoding="async" src="img/foto8.webp" srcset="img/foto8-m.webp 778w, img/foto8.webp 1100w" sizes="(max-width:880px) 230px, 560px" alt="Turma da oficina do LABé reunida no laboratório"></figure>
+            <figure><img loading="lazy" decoding="async" src="img/passando1.webp" srcset="img/passando1-m.webp 700w, img/passando1.webp 787w" sizes="(max-width:880px) 230px, 560px" alt="Participantes na sala do laboratório durante a oficina"></figure>
+            <figure><img loading="lazy" decoding="async" src="img/passando2.webp" srcset="img/passando2-m.webp 700w, img/passando2.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Participantes montando um circuito juntas na bancada"></figure>
+            <figure><img loading="lazy" decoding="async" src="img/passando3.webp" srcset="img/passando3-m.webp 700w, img/passando3.webp 787w" sizes="(max-width:880px) 230px, 560px" alt="Participantes programando o Arduino no computador"></figure>
+            <figure><img loading="lazy" decoding="async" src="img/aula-quadro.webp" srcset="img/aula-quadro-m.webp 700w, img/aula-quadro.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Monitoras explicando o circuito no quadro para a turma"></figure>
+            <figure><img loading="lazy" decoding="async" src="img/solda1.webp" srcset="img/solda1-m.webp 700w, img/solda1.webp 960w" sizes="(max-width:880px) 230px, 560px" alt="Participante soldando uma placa vermelha com óculos de proteção"></figure>
+            <figure><img loading="lazy" decoding="async" src="img/passando5.webp" srcset="img/passando5-m.webp 700w, img/passando5.webp 1050w" sizes="(max-width:880px) 230px, 560px" alt="Participante trabalhando na bancada com os equipamentos do laboratório"></figure>
           </div>
           <button class="seta esq" aria-label="Foto anterior">‹</button>
           <button class="seta dir" aria-label="Próxima foto">›</button>
@@ -463,21 +483,21 @@
     </div>
     <div class="materiais">
       <article class="material jogo">
-        <div class="bolha"><img src="img/eletronica/osciloscopio.webp" alt=""></div>
+        <div class="bolha"><img loading="lazy" decoding="async" src="img/eletronica/osciloscopio.webp" alt=""></div>
         <span class="tag">jogo online</span>
         <h3>Jogo do LABé</h3>
         <p>Um jogo em pixel art com todas as oficinas: tensão, corrente, resistores, LEDs, motores, Arduino e osciloscópio.</p>
         <div class="rodape-card"><span class="tag">jogar agora</span><a class="ir" href="https://bliss-vital.github.io/labe-jogo/" target="_blank" rel="noopener" aria-label="Jogar o jogo do LABé">➜</a></div>
       </article>
       <article class="material">
-        <div class="bolha"><img src="img/eletronica/arduino.webp" alt=""></div>
+        <div class="bolha"><img loading="lazy" decoding="async" src="img/eletronica/arduino.webp" alt=""></div>
         <span class="tag">PDF</span>
         <h3>Apostila de Arduino</h3>
         <p>Todo o conteúdo da oficina de Arduino: placa, componentes, código e as práticas passo a passo.</p>
         <div class="rodape-card"><span class="tag">baixar PDF · 9 MB</span><a class="ir" href="materiais/apostila-arduino-labe.pdf" download="Apostila Arduino - LABé.pdf" aria-label="Baixar a apostila de Arduino (PDF, 9 MB)">➜</a></div>
       </article>
       <article class="material">
-        <div class="bolha"><img src="img/eletronica/multimetro.webp" alt=""></div>
+        <div class="bolha"><img loading="lazy" decoding="async" src="img/eletronica/multimetro.webp" alt=""></div>
         <span class="tag">slides</span>
         <h3>Slides das oficinas</h3>
         <p>Os slides apresentados nos encontros, para revisar com calma em casa.</p>
@@ -611,7 +631,7 @@
       </ul>
     </div>
     <div class="monitora-acao">
-      <img class="foto-marta" src="img/marta.webp" alt="Marta sorrindo e segurando modelos grandes de capacitores">
+      <img loading="lazy" decoding="async" class="foto-marta" src="img/marta.webp" alt="Marta sorrindo e segurando modelos grandes de capacitores">
       <a class="botao" href="https://docs.google.com/forms/d/e/1FAIpQLSfhQIJcBxtAWRAeaOxTt8A7GGqIwwVMoqROOsLRq0VtepEeJQ/viewform" target="_blank" rel="noopener">Quero me inscrever ➜</a>
       <small>Inscrições abertas pelo Google Forms</small>
     </div>
@@ -645,13 +665,13 @@
     <div>
       <h4>Parceiros e apoio</h4>
       <div class="parceiros">
-        <span><img src="img/logo_ufabc.png" alt="UFABC"></span>
-        <span><img src="img/logo_proec.png" alt="PROEC UFABC"></span>
-        <span><img src="img/logo_neon.png" alt="Project Neon"></span>
-        <span><img src="img/logo_rebeca.png" alt="Rebeca"></span>
-        <span><img src="img/logo_mina.png" alt="Coletivo MiN@"></span>
-        <span><img src="img/logo_lirte.png" alt="LIRTE"></span>
-        <span><img src="img/logo_lab_modelagem.png" alt="Laboratório de Modelagem e Simulação de Sistemas Elétricos de Potência"></span>
+        <span><img loading="lazy" decoding="async" src="img/logo_ufabc.png" alt="UFABC"></span>
+        <span><img loading="lazy" decoding="async" src="img/logo_proec.png" alt="PROEC UFABC"></span>
+        <span><img loading="lazy" decoding="async" src="img/logo_neon.png" alt="Project Neon"></span>
+        <span><img loading="lazy" decoding="async" src="img/logo_rebeca.png" alt="Rebeca"></span>
+        <span><img loading="lazy" decoding="async" src="img/logo_mina.png" alt="Coletivo MiN@"></span>
+        <span><img loading="lazy" decoding="async" src="img/logo_lirte.png" alt="LIRTE"></span>
+        <span><img loading="lazy" decoding="async" src="img/logo_lab_modelagem.png" alt="Laboratório de Modelagem e Simulação de Sistemas Elétricos de Potência"></span>
       </div>
     </div>
     <div>
@@ -702,6 +722,22 @@
     l.querySelector('.esq').onclick = function () { t.scrollBy({ left: -passo(), behavior: 'smooth' }); };
     l.querySelector('.dir').onclick = function () { t.scrollBy({ left: passo(), behavior: 'smooth' }); };
   });
+
+  // menu ☰ do celular: abre/fecha; fecha ao escolher uma seção, tocar fora ou apertar Esc
+  (function () {
+    var topo = document.querySelector('.topo');
+    var btn = topo && topo.querySelector('.btn-menu');
+    if (!btn) return;
+    function abre(sim) {
+      topo.classList.toggle('aberto', sim);
+      btn.setAttribute('aria-expanded', sim ? 'true' : 'false');
+      btn.setAttribute('aria-label', sim ? 'Fechar menu' : 'Abrir menu');
+    }
+    btn.addEventListener('click', function () { abre(!topo.classList.contains('aberto')); });
+    topo.querySelectorAll('.menu a').forEach(function (a) { a.addEventListener('click', function () { abre(false); }); });
+    document.addEventListener('click', function (e) { if (!topo.contains(e.target)) abre(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && topo.classList.contains('aberto')) { abre(false); btn.focus(); } });
+  })();
 
   // seções aparecem ao rolar; os riscos das palavras em destaque se desenham
   (function () {
